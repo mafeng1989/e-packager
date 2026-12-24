@@ -1,4 +1,4 @@
-﻿#include "SupportLibraryPublicInfo.h"
+#include "SupportLibraryPublicInfo.h"
 #include "BuiltinTypeNames.h"
 #include "CallableBinding.h"
 #include "SourceTextCodec.h"
@@ -638,7 +638,15 @@ bool ReadModuleBytesWithReadOptions(
 		}
 		return false;
 	}
-	return DecodeEncryptedSourceBytes(inputBytes, readOptions, outBytes, outError);
+	const bool ok = DecodeEncryptedSourceBytes(inputBytes, readOptions, outBytes, outError);
+	if (ok && !outBytes.empty()) {
+		const char* dumpPath = std::getenv("EPACK_DUMP_DECODED");
+		if (dumpPath != nullptr && dumpPath[0] != '\0') {
+			std::ofstream dump(dumpPath, std::ios::binary | std::ios::trunc);
+			if (dump) dump.write(reinterpret_cast<const char*>(outBytes.data()), static_cast<std::streamsize>(outBytes.size()));
+		}
+	}
+	return ok;
 }
 
 struct UserInfoSection {
