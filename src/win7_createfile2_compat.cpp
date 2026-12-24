@@ -1,16 +1,24 @@
 #include <windows.h>
 
-// Windows 7 compatibility fallback for MSVC v145 static runtime import.
+struct CF2PARAM_COMPAT {
+    DWORD dwSize;
+    DWORD dwFileAttributes;
+    DWORD dwFileFlags;
+    DWORD dwSecurityQoS;
+    LPSECURITY_ATTRIBUTES lpSecurityAttributes;
+    HANDLE hTemplateFile;
+};
 extern "C" HANDLE WINAPI CreateFile2Compat(
     LPCWSTR lpFileName,
     DWORD dwDesiredAccess,
     DWORD dwShareMode,
     DWORD dwCreationDisposition,
-    LPCREATEFILE2_EXTENDED_PARAMETERS pCreateExParams)
+    void* pCreateExParams)
 {
     DWORD flags = 0;
     if (pCreateExParams) {
-        flags = pCreateExParams->dwFileAttributes | pCreateExParams->dwFileFlags;
+        auto* p = static_cast<CF2PARAM_COMPAT*>(pCreateExParams);
+        flags = p->dwFileAttributes | p->dwFileFlags;
     }
     if (flags == 0) flags = FILE_ATTRIBUTE_NORMAL;
     return CreateFileW(lpFileName, dwDesiredAccess, dwShareMode, nullptr,
