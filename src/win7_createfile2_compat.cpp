@@ -8,7 +8,7 @@ struct CF2PARAM_COMPAT {
     LPSECURITY_ATTRIBUTES lpSecurityAttributes;
     HANDLE hTemplateFile;
 };
-extern "C" HANDLE WINAPI CreateFile2Compat(
+extern "C" __declspec(dllexport) HANDLE WINAPI CreateFile2Compat(
     LPCWSTR lpFileName,
     DWORD dwDesiredAccess,
     DWORD dwShareMode,
