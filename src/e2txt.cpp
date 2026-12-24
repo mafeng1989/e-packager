@@ -1,3 +1,4 @@
+#pragma warning(disable: 4996)
 #include "SupportLibraryPublicInfo.h"
 #include "BuiltinTypeNames.h"
 #include "CallableBinding.h"
